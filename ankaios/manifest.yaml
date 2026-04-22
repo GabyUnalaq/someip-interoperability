@@ -1,0 +1,30 @@
+apiVersion: v1
+workloads:
+  # ── vm1 (agent_A) ─────────────────────────────────────────────────────────
+  # opensomeip subscriber: discovers service 0x0001 via SD and polls it.
+  subscriber:
+    runtime: podman
+    agent: agent_A
+    restartPolicy: ALWAYS
+    runtimeConfig: |
+      image: opensomeip-subscriber:latest
+      commandOptions:
+        - "--network=host"
+        - "--name=opensomeip-subscriber"
+        - "--env=SD_UNICAST={{VM1_IP}}"
+        - "--env=SD_MULTICAST=239.255.255.251"
+        - "--env=CLIENT_INTERVAL_MS=2000"
+
+  # ── vm2 (agent_B) ─────────────────────────────────────────────────────────
+  # vsomeip publisher: offers service 0x0001 on SD port 30490, service port 30510.
+  publisher:
+    runtime: podman
+    agent: agent_B
+    restartPolicy: ALWAYS
+    runtimeConfig: |
+      image: vsomeip-publisher:latest
+      commandOptions:
+        - "--network=host"
+        - "--name=vsomeip-publisher"
+        - "--env=SD_SERVICE_HOST={{VM2_IP}}"
+        - "--env=SD_MULTICAST=239.255.255.251"
